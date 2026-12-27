@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173c2d">
+  <meta name="description" content="Find your next favorite book with BookMatch.">
+  <title>BookMatch — Find your next favorite</title>
+  <link rel="preconnect" href="https://www.googleapis.com">
+  <link rel="preconnect" href="https://books.google.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="BookMatch home"><span class="brand-mark">B</span><span>Book<span class="brand-gold">Match</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#discover" data-nav="discover">Discover</a><a href="#library" data-nav="library">My Library</a><a href="#dashboard" data-nav="dashboard">Dashboard</a>
+    </nav>
+    <button class="icon-button mobile-menu" id="menuButton" aria-label="Open navigation">☰</button>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A LITTLE MAGIC BETWEEN THE COVERS</p>
+        <h1>Your next favorite<br><em>is waiting.</em></h1>
+        <p class="hero-text">Tell us what you love. We’ll help you find a book that feels just right.</p>
+        <div class="hero-actions"><a class="button button-gold" href="#discover">Find my next read <span>→</span></a><a class="text-link" href="#library">Explore my library</a></div>
+      </div>
+      <div class="hero-art" aria-label="Decorative stack of books"><div class="sun-disc"></div><div class="plant plant-one">✦</div><div class="book-stack"><div class="book book-a"><span>THE ART<br>OF STORIES</span></div><div class="book book-b"><span>WILD<br>WONDER</span></div><div class="book book-c"><span>GOLDEN<br>HOURS</span></div></div><div class="hero-note">A world of stories<br>at your fingertips.</div></div>
+    </section>
+
+    <section class="section discover-section" id="discover">
+      <div class="section-heading"><div><p class="eyebrow">PERSONALIZED FOR YOU</p><h2>Find your <em>BookMatch</em></h2><p class="muted">Choose a few preferences, or simply search for something you have in mind.</p></div><span class="section-number">01 / DISCOVER</span></div>
+      <div class="discovery-panel">
+        <div class="preference-grid">
+          <div class="field-group"><label for="genreSelect">I’m in the mood for</label><select id="genreSelect"><option value="">Any genre</option><option>Fantasy</option><option>Romance</option><option>Mystery</option><option>Thriller</option><option>Science Fiction</option><option>Literary Fiction</option><option>Historical Fiction</option><option>Nonfiction</option><option>Biography</option><option>Horror</option><option>Young Adult</option><option>Poetry</option></select></div>
+          <div class="field-group"><label for="moodSelect">My current mood</label><select id="moodSelect"><option value="">Surprise me</option><option value="uplifting">Something uplifting</option><option value="thought-provoking">Thought-provoking</option><option value="adventurous">An adventure</option><option value="cozy">Cozy and comforting</option><option value="dark">Dark and mysterious</option><option value="emotional">A good emotional read</option></select></div>
+          <div class="field-group"><label for="lengthSelect">Reading preference</label><select id="lengthSelect"><option value="">Any length</option><option value="short">Short reads (under 250 pages)</option><option value="medium">Medium (250–400 pages)</option><option value="long">Long reads (400+ pages)</option></select></div>
+          <div class="field-group"><label for="authorInput">Favorite author <span class="optional">(optional)</span></label><input id="authorInput" type="text" placeholder="e.g. Fredrik Backman"></div>
+        </div>
+        <div class="panel-footer"><p class="tiny-note">Your choices help shape your recommendations.</p><button class="button button-green" id="recommendButton">Recommend books <span>→</span></button></div>
+      </div>
+      <div class="results-heading"><div><h3 id="resultsTitle">Books you might love</h3><p class="muted" id="resultsSubtitle">A hand-picked starting point for your next reading adventure.</p></div><button class="subtle-button" id="refreshButton">↻ Refresh picks</button></div>
+      <div class="book-grid" id="recommendations" aria-live="polite"><div class="loading-state">Finding stories for you…</div></div>
+    </section>
+
+    <section class="section search-section" id="search">
+      <div class="section-heading compact"><div><p class="eyebrow">LOOKING FOR SOMETHING?</p><h2>Search the <em>bookshelf</em></h2></div><span class="section-number">02 / SEARCH</span></div>
+      <form class="search-form" id="searchForm"><label class="sr-only" for="searchInput">Search books, authors or keywords</label><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search by title, author or keyword…" required><button class="button button-green" type="submit">Search</button></form>
+      <div class="book-grid" id="searchResults" aria-live="polite"></div>
+    </section>
+
+    <section class="section library-section" id="library">
+      <div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL BOOKSHELF</p><h2>My reading <em>library</em></h2><p class="muted">Keep track of the stories you want to read, are reading, and have finished.</p></div><span class="section-number">03 / MY LIBRARY</span></div>
+      <div class="library-tabs" role="tablist" aria-label="Reading status"><button class="tab active" data-status="Want to Read" role="tab" aria-selected="true">Want to Read <span id="count-want">0</span></button><button class="tab" data-status="Currently Reading" role="tab" aria-selected="false">Currently Reading <span id="count-current">0</span></button><button class="tab" data-status="Finished" role="tab" aria-selected="false">Finished <span id="count-finished">0</span></button></div>
+      <div class="book-grid" id="libraryBooks"></div>
+    </section>
+
+    <section class="section dashboard-section" id="dashboard">
+      <div class="section-heading"><div><p class="eyebrow">YOUR READING JOURNEY</p><h2>A little progress, <em>every day.</em></h2><p class="muted">A snapshot of your reading life, all in one place.</p></div><span class="section-number">04 / DASHBOARD</span></div>
+      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">✧</span><p>Books finished</p><strong id="statFinished">0</strong><small>Stories completed</small></article><article class="stat-card"><span class="stat-icon">◷</span><p>Currently reading</p><strong id="statCurrent">0</strong><small>Stories in progress</small></article><article class="stat-card"><span class="stat-icon">♡</span><p>On your wishlist</p><strong id="statWant">0</strong><small>Stories to discover</small></article><article class="stat-card"><span class="stat-icon">▤</span><p>Total in library</p><strong id="statTotal">0</strong><small>Your personal collection</small></article></div>
+      <div class="dashboard-bottom"><div class="progress-card"><div class="card-title-row"><div><p class="eyebrow">YOUR READING GOAL</p><h3>Make time for stories</h3></div><span class="goal-label" id="goalLabel">0 / 12</span></div><p class="muted">Set a yearly goal and celebrate every book you finish.</p><div class="progress-track"><span id="goalProgress"></span></div><div class="goal-controls"><label for="goalInput">Yearly book goal</label><input type="number" id="goalInput" min="1" max="500" value="12"><button class="subtle-button" id="saveGoal">Save goal</button></div></div><div class="quote-card"><span class="quote-mark">“</span><blockquote>A reader lives a thousand lives before he dies. The man who never reads lives only one.</blockquote><p>— George R. R. Martin</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">B</span><span>Book<span class="brand-gold">Match</span></span></a><p>Made for the love of getting lost in a good book.</p><span>Book information powered by Google Books.</span></footer>
+
+  <dialog id="bookDialog" class="book-dialog"><button class="dialog-close" id="closeDialog" aria-label="Close details">×</button><div id="dialogContent"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
