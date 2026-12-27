@@ -35,18 +35,66 @@ async function fetchFromOpenLibrary(query,max){
   if(!response.ok)throw new Error(`Backup book service returned ${response.status}`);
   const data=await response.json();return (data.docs||[]).map(mapOpenLibraryBook);
 }
-async function fetchBooks(query,max=12){
-  const cacheKey=`${query.toLowerCase()}::${max}`;const cached=readSearchCache(cacheKey);if(cached)return cached;
-  if(inFlightSearches.has(cacheKey))return inFlightSearches.get(cacheKey);
-  const request=(async()=>{
-    const wait=Math.max(0,1200-(Date.now()-lastApiRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));lastApiRequestAt=Date.now();
-    const url=`${API}?q=${encodeURIComponent(query)}&maxResults=${max}&printType=books&orderBy=relevance`;let googleError;
-    try{const response=await fetch(url);if(!response.ok)throw new Error(`Google Books returned ${response.status}`);const data=await response.json();const books=(data.items||[]).map(getBook);writeSearchCache(cacheKey,books);return books;}
-    catch(error){googleError=error;console.warn('Google Books is unavailable; trying the backup book catalogue.',error);}
-    try{const books=await fetchFromOpenLibrary(query,max);if(books.length){writeSearchCache(cacheKey,books);return books;}throw new Error('The backup catalogue returned no matching books.');}
-    catch(backupError){throw new Error(`${googleError?.message||'Google Books unavailable'}. ${backupError.message}`);}
+async function fetchBooks(query, max = 12) {
+  const cacheKey = `${query.toLowerCase()}::${max}`;
+
+  // Reuse previously fetched results
+  const cached = readSearchCache(cacheKey);
+  if (cached) return cached;
+
+  if (inFlightSearches.has(cacheKey)) {
+    return inFlightSearches.get(cacheKey);
+  }
+
+  const request = (async () => {
+    let googleError;
+
+    // Try Google Books first
+    try {
+      const url = `${API}?q=${encodeURIComponent(query)}&maxResults=${max}&printType=books&orderBy=relevance`;
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Google Books returned ${response.status}`);
+      }
+
+      const data = await response.json();
+      const books = (data.items || []).map(getBook);
+
+      writeSearchCache(cacheKey, books);
+      return books;
+
+    } catch (error) {
+      googleError = error;
+      console.warn('Google Books unavailable. Trying Open Library.', error);
+    }
+
+    // Use Open Library as backup
+    try {
+      const books = await fetchFromOpenLibrary(query, max);
+
+      if (books.length > 0) {
+        writeSearchCache(cacheKey, books);
+        return books;
+      }
+
+      throw new Error('No books found in backup catalogue.');
+
+    } catch (backupError) {
+      throw new Error(
+        `${googleError.message}. ${backupError.message}`
+      );
+    }
   })();
-  inFlightSearches.set(cacheKey,request);try{return await request;}finally{inFlightSearches.delete(cacheKey);}
+
+  inFlightSearches.set(cacheKey, request);
+
+  try {
+    return await request;
+  } finally {
+    inFlightSearches.delete(cacheKey);
+  }
 }
 function coverMarkup(book){return book.thumbnail?`<img src="${escapeHTML(book.thumbnail)}" alt="Cover of ${escapeHTML(book.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\'cover-placeholder\'>${escapeHTML(book.title)}</span>'">`:`<span class="cover-placeholder">${escapeHTML(book.title)}</span>`;}
 function bookCard(book){const status=state.library[book.id]?.status||'';const rating=book.rating?`<span class="rating">★ ${Number(book.rating).toFixed(1)}</span>`:'<span>Not rated</span>';return `<article class="book-card"><div class="cover-wrap" data-details="${escapeHTML(book.id)}">${coverMarkup(book)}</div><div class="book-info"><h4 data-details="${escapeHTML(book.id)}">${escapeHTML(book.title)}</h4><p class="book-author">${escapeHTML(book.authors.join(', '))}</p><div class="book-meta">${rating}<span>${book.pages?`${book.pages} pages`:'Book'}</span></div><div class="card-actions"><select aria-label="Save ${escapeHTML(book.title)} to library" data-save="${escapeHTML(book.id)}"><option value="">＋ Add to library</option><option value="Want to Read" ${status==='Want to Read'?'selected':''}>Want to Read</option><option value="Currently Reading" ${status==='Currently Reading'?'selected':''}>Currently Reading</option><option value="Finished" ${status==='Finished'?'selected':''}>Finished</option></select><button class="details-button" data-details="${escapeHTML(book.id)}" aria-label="View details for ${escapeHTML(book.title)}">↗</button></div></div></article>`;}
